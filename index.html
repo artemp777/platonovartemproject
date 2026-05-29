@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Кредитный калькулятор (аннуитет)</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #f5f7fc;
+      color: #1e2a3a;
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    /* Контейнер */
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    /* Шапка */
+    header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2b4c7c 100%);
+      color: white;
+      padding: 1.5rem 2rem;
+    }
+    header h1 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+    header p {
+      opacity: 0.85;
+      margin-top: 0.3rem;
+    }
+
+    /* Основной блок */
+    main {
+      padding: 2rem;
+    }
+
+    /* Панель ввода */
+    .input-panel {
+      background: #f8faff;
+      border-radius: 24px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: flex-end;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .input-group {
+      flex: 1;
+      min-width: 180px;
+    }
+    .input-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #2c3e66;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      border: 1px solid #cfdee9;
+      border-radius: 18px;
+      background: white;
+      transition: 0.2s;
+    }
+    .input-group input:focus {
+      outline: none;
+      border-color: #e67e22;
+      box-shadow: 0 0 0 3px rgba(230,126,34,0.2);
+    }
+    button {
+      background: #e67e22;
+      border: none;
+      color: white;
+      font-weight: bold;
+      padding: 12px 28px;
+      font-size: 1rem;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    button:hover {
+      background: #d35400;
+      transform: translateY(-2px);
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+
+    /* Результаты */
+    .results {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .result-card {
+      flex: 1;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 1.2rem 1.5rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+      border-left: 5px solid #e67e22;
+    }
+    .result-card h3 {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #5d7182;
+      margin-bottom: 0.6rem;
+    }
+    .result-card .value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e2a3a;
+    }
+    .result-card .small {
+      font-size: 0.9rem;
+      color: #6c7a89;
+    }
+
+    /* График */
+    .schedule {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+      overflow-x: auto;
+    }
+    .schedule h3 {
+      padding: 1rem 1.5rem 0;
+      font-size: 1.4rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      background: #eef2fa;
+      padding: 14px 8px;
+      position: sticky;
+      top: 0;
+      font-weight: 600;
+      color: #1e3c72;
+    }
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: right;
+    }
+    td:first-child, th:first-child {
+      text-align: center;
+    }
+    tr:hover {
+      background: #fef5ed;
+    }
+
+    /* подвал */
+    footer {
+      background: #eef2fa;
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.8rem;
+      color: #4a627a;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 12px; }
+      main { padding: 1.2rem; }
+      .result-card .value { font-size: 1.5rem; }
+      th, td { font-size: 0.75rem; padding: 8px 4px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>💰 Кредитный калькулятор (аннуитет)</h1>
+    <p>Рассчитайте ежемесячный платёж, переплату и полный график погашения</p>
+  </header>
+  <main>
+    <div class="input-panel">
+      <div class="input-group">
+        <label>📌 Сумма кредита (₽)</label>
+        <input type="number" id="amount" value="500000" step="10000">
+      </div>
+      <div class="input-group">
+        <label>📅 Срок (месяцев)</label>
+        <input type="number" id="term" value="24" step="1">
+      </div>
+      <div class="input-group">
+        <label>📈 Годовая ставка (%)</label>
+        <input type="number" id="rate" value="15" step="0.1">
+      </div>
+      <button id="calcBtn">Рассчитать →</button>
+    </div>
+
+    <div class="results" id="resultsArea">
+      <div class="result-card"><h3>Ежемесячный платёж</h3><div class="value" id="monthlyPayment">— ₽</div></div>
+      <div class="result-card"><h3>Общая сумма выплат</h3><div class="value" id="totalPayment">— ₽</div><div class="small">включая проценты</div></div>
+      <div class="result-card"><h3>Переплата (проценты)</h3><div class="value" id="overpayment">— ₽</div></div>
+    </div>
+
+    <div class="schedule">
+      <h3>📋 График аннуитетных платежей</h3>
+      <div style="overflow-x: auto;">
+        <table id="scheduleTable">
+          <thead>
+            <tr><th>Месяц</th><th>Остаток долга (₽)</th><th>Платёж (₽)</th><th>Проценты (₽)</th><th>Основной долг (₽)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="5">Введите параметры и нажмите «Рассчитать»</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <footer>
+    © 2026 Галако М.В. — Учебная практика, БГИТУ. Калькулятор аннуитетного кредита.
+  </footer>
+</div>
+
+<script>
+  (function() {
+    const amountInput = document.getElementById('amount');
+    const termInput = document.getElementById('term');
+    const rateInput = document.getElementById('rate');
+    const calcBtn = document.getElementById('calcBtn');
+    const monthlySpan = document.getElementById('monthlyPayment');
+    const totalSpan = document.getElementById('totalPayment');
+    const overSpan = document.getElementById('overpayment');
+    const tableBody = document.querySelector('#scheduleTable tbody');
+
+    function formatMoney(value) {
+      return value.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+    }
+
+    function calculateAndRender() {
+      // Считывание и валидация
+      let S = parseFloat(amountInput.value);
+      let n = parseInt(termInput.value, 10);
+      let rateYear = parseFloat(rateInput.value);
+
+      if (isNaN(S) || isNaN(n) || isNaN(rateYear) || S <= 0 || n <= 0 || rateYear < 0) {
+        alert('Пожалуйста, введите положительные значения: сумма > 0, срок > 0 месяцев, ставка ≥ 0%');
+        return;
+      }
+
+      const monthlyRate = rateYear / 12 / 100;   // месячная ставка в долях
+      let annuity;  // ежемесячный платёж
+
+      if (monthlyRate === 0) {
+        // Ставка 0% – нет процентов
+        annuity = S / n;
+      } else {
+        const powTerm = Math.pow(1 + monthlyRate, n);
+        annuity = S * (monthlyRate * powTerm) / (powTerm - 1);
+      }
+
+      const totalPayment = annuity * n;
+      const overpayment = totalPayment - S;
+
+      monthlySpan.innerText = formatMoney(annuity);
+      totalSpan.innerText = formatMoney(totalPayment);
+      overSpan.innerText = formatMoney(overpayment);
+
+      // Генерация графика
+      let remainingDebt = S;
+      let rows = '';
+      for (let i = 1; i <= n; i++) {
+        let interest = remainingDebt * monthlyRate;
+        let principal = annuity - interest;
+        if (monthlyRate === 0) {
+          interest = 0;
+          principal = annuity;
+        }
+        // Корректировка последнего месяца из-за погрешностей
+        if (i === n) {
+          principal = remainingDebt;   // остаток полностью погашается
+          interest = annuity - principal;
+          if (interest < 0) interest = 0;
+        }
+        const newDebt = remainingDebt - principal;
+        rows += `<tr>
+          <td style="text-align:center">${i}</td>
+          <td>${formatMoney(remainingDebt)}</td>
+          <td>${formatMoney(annuity)}</td>
+          <td>${formatMoney(interest)}</td>
+          <td>${formatMoney(principal)}</td>
+        </tr>`;
+        remainingDebt = newDebt;
+        if (remainingDebt < 0) remainingDebt = 0;
+      }
+      tableBody.innerHTML = rows;
+    }
+
+    calcBtn.addEventListener('click', calculateAndRender);
+    // Первый автоматический расчёт при загрузке страницы
+    window.addEventListener('DOMContentLoaded', calculateAndRender);
+  })();
+</script>
+</body>
+</html>
